@@ -1,6 +1,7 @@
 // Login gate + authenticated proxy helper for the SITREP app.
 // Only admin/operator accounts may use SIT REP. All data calls go through the
 // sitrep-data edge function, so the Apps Script URL never reaches this app.
+// The overlay's layout lives in css/sitrep-login.css.
 
 const { createClient } = supabase;
 const supabaseClient = createClient(
@@ -9,6 +10,19 @@ const supabaseClient = createClient(
 );
 
 const ALLOWED_ROLES = ["admin", "operator"];
+
+// The tab title changes while the gate is up so this login is identifiable as
+// SIT REP, not mistaken for the operations-center portal that shares its look.
+const ORIGINAL_TITLE = document.title;
+const LOGIN_TITLE = "Sign in · SIT REP | Tabaco CDRRMO";
+
+const LOGIN_MESSAGES = {
+    username: "Enter your username.",
+    password: "Enter your password.",
+    credentials: "That username and password do not match. Check both and try again.",
+    unauthorized: "This account is not authorized to use SIT REP. Contact an administrator.",
+    network: "Sign-in could not be completed. Check your connection and try again."
+};
 
 function usernameToEmail(username) {
     return username
@@ -44,87 +58,178 @@ async function currentRole(userId) {
     return data.role || "";
 }
 
-const LOGIN_CSS = `
-#sitrepLoginOverlay{position:fixed;inset:0;background:#fff;z-index:9999;align-items:center;justify-content:center;padding:16px}
-#sitrepLoginCard{width:100%;max-width:340px;text-align:center}
-#sitrepLoginCard img{width:76px;height:76px;object-fit:contain}
-#sitrepLoginCard .office-name{font-size:13px;font-weight:bold;letter-spacing:1px;margin-top:6px}
-#sitrepLoginCard .office-title{font-size:11px;color:#333}
-#sitrepLoginCard form{margin-top:18px;text-align:left}
-#sitrepLoginCard label{display:block;font-size:12px;margin:8px 0 2px}
-#sitrepLoginCard input{width:100%;height:34px;font-size:14px;padding:4px 8px;border:1px solid #777;border-radius:4px;background:#fff;font-family:inherit}
-#sitrepLoginCard .login-error{color:#c00;font-size:12px;min-height:16px;margin:6px 0}
-#sitrepLoginCard .login-btn{width:100%;height:36px;border:1px solid #111;background:#111;color:#fff;font-size:14px;font-weight:bold;border-radius:4px;cursor:pointer;margin-top:6px}
-#sitrepLoginCard .login-btn:disabled{opacity:.6}
-body.login-locked .form-container, body.login-locked #reportModal{display:none!important}
-#sitrepLogout{position:fixed;top:8px;right:8px;z-index:9000;border:1px solid #777;background:#fff;color:#111;font-size:12px;padding:4px 10px;border-radius:4px;cursor:pointer}`;
-
 function loginOverlayHTML() {
     return `
-    <div id="sitrepLoginOverlay" style="display:none">
-        <div id="sitrepLoginCard">
-            <img src="CDRRMO Logo.png" alt="CDRRMO Logo" onerror="this.style.display='none'">
-            <div class="office-name">TABACO CITY CDRRMO</div>
-            <div class="office-title">Situation Report Log</div>
-            <form id="sitrepLoginForm" novalidate>
-                <label for="sitrepUsername">Username</label>
-                <input id="sitrepUsername" type="text" autocomplete="username">
-                <label for="sitrepPassword">Password</label>
-                <input id="sitrepPassword" type="password" autocomplete="current-password">
-                <div id="sitrepLoginError" class="login-error"></div>
-                <button type="submit" id="sitrepLoginBtn" class="login-btn">Log In</button>
-            </form>
-        </div>
+    <div id="sitrepLoginOverlay" hidden>
+        <main class="sl-shell">
+            <aside class="sl-brand" aria-label="Tabaco City Disaster Risk Reduction and Management Office">
+                <img class="sl-brand-bg" src="assets/images/BGCDRRMOCommandCenter.png"
+                     width="1240" height="960" alt="" aria-hidden="true" fetchpriority="high">
+                <div class="sl-brand-in">
+                    <div class="sl-brand-top">
+                        <img class="sl-seal" src="CDRRMO Logo.png" width="68" height="68" alt="CDRRMO seal">
+                        <div>
+                            <p class="sl-city">Tabaco City</p>
+                            <p class="sl-org">Disaster Risk Reduction<br>&amp; Management Office</p>
+                        </div>
+                    </div>
+                    <div class="sl-brand-copy">
+                        <p class="sl-eyebrow">Situation Report Log</p>
+                        <p class="sl-display">Log it.<br><em>Report it.</em></p>
+                        <p class="sl-lede">Incident logs and situation reports from the field, captured as calls come in across the 47 barangays of Tabaco City.</p>
+                    </div>
+                    <div class="sl-brand-foot">
+                        <p class="sl-status"><span class="sl-dot" aria-hidden="true"></span>SIT REP &middot; Incident Log</p>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="sl-panel" aria-labelledby="sitrepSigninH">
+                <div class="sl-panel-in">
+                    <p class="sl-app-badge"><i class="fa-solid fa-file-lines" aria-hidden="true"></i>SIT REP <span>Incident Log</span></p>
+                    <p class="sl-eyebrow">Personnel access</p>
+                    <h1 id="sitrepSigninH">Sign in</h1>
+                    <p class="sl-sub">Use the SIT REP username and password issued by your administrator.</p>
+
+                    <form id="sitrepLoginForm" novalidate>
+                        <div class="sl-field">
+                            <label for="sitrepUsername">Username</label>
+                            <div class="sl-control">
+                                <i class="fa-regular fa-user" aria-hidden="true"></i>
+                                <input type="text" id="sitrepUsername" autocomplete="username"
+                                       autocapitalize="none" spellcheck="false"
+                                       placeholder="juan.delacruz" required>
+                            </div>
+                        </div>
+
+                        <div class="sl-field">
+                            <label for="sitrepPassword">Password</label>
+                            <div class="sl-control">
+                                <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                                <input type="password" id="sitrepPassword" autocomplete="current-password"
+                                       placeholder="Enter your password" required>
+                                <button type="button" class="sl-reveal" id="sitrepReveal"
+                                        aria-label="Show password" aria-pressed="false">
+                                    <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="sl-error" id="sitrepLoginError" role="alert" hidden>
+                            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+                            <span id="sitrepErrorText"></span>
+                        </p>
+
+                        <button class="sl-submit" id="sitrepLoginBtn" type="submit">
+                            <span class="sl-spinner" aria-hidden="true"></span>
+                            <span id="sitrepSubmitLabel">Sign in</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </form>
+
+                    <p class="sl-note">Access is restricted to CDRRMO administrators and dispatch operators. If you have lost your credentials, contact an administrator.</p>
+                    <p class="sl-copyright">&copy; 2026 Tabaco City Disaster Risk Reduction and Management Office</p>
+                </div>
+            </section>
+        </main>
     </div>`;
+}
+
+function showLoginError(message) {
+    var box = document.getElementById("sitrepLoginError");
+    var text = document.getElementById("sitrepErrorText");
+    if (text) text.textContent = message;
+    if (box) box.hidden = false;
+}
+
+function clearLoginError() {
+    var box = document.getElementById("sitrepLoginError");
+    var text = document.getElementById("sitrepErrorText");
+    if (text) text.textContent = "";
+    if (box) box.hidden = true;
+}
+
+function markInvalid(input) {
+    if (!input) return;
+    input.setAttribute("aria-invalid", "true");
+    input.focus({ preventScroll: true });
+}
+
+function clearInvalid(input) {
+    if (input) input.removeAttribute("aria-invalid");
+}
+
+function setBusy(busy) {
+    var button = document.getElementById("sitrepLoginBtn");
+    var label = document.getElementById("sitrepSubmitLabel");
+    if (button) {
+        button.disabled = busy;
+        button.classList.toggle("is-loading", busy);
+    }
+    if (label) label.textContent = busy ? "Signing in" : "Sign in";
 }
 
 function showLogin() {
     document.body.classList.add("login-locked");
-    const overlay = document.getElementById("sitrepLoginOverlay");
-    if (overlay) overlay.style.display = "flex";
-    const username = document.getElementById("sitrepUsername");
-    if (username) username.focus();
+    document.title = LOGIN_TITLE;
+    var overlay = document.getElementById("sitrepLoginOverlay");
+    if (overlay) overlay.hidden = false;
+    var username = document.getElementById("sitrepUsername");
+    if (username) username.focus({ preventScroll: true });
 }
 
 function hideLogin() {
     document.body.classList.remove("login-locked");
-    const overlay = document.getElementById("sitrepLoginOverlay");
-    if (overlay) overlay.style.display = "none";
+    document.title = ORIGINAL_TITLE;
+    var overlay = document.getElementById("sitrepLoginOverlay");
+    if (overlay) overlay.hidden = true;
 }
 
 async function handleLoginSubmit(ev) {
     ev.preventDefault();
-    const userIn = document.getElementById("sitrepUsername").value.trim();
-    const passIn = document.getElementById("sitrepPassword").value;
-    const errEl = document.getElementById("sitrepLoginError");
-    const btn = document.getElementById("sitrepLoginBtn");
-    if (!userIn || !passIn) {
-        errEl.textContent = "Enter your username and password.";
+    var usernameInput = document.getElementById("sitrepUsername");
+    var passwordInput = document.getElementById("sitrepPassword");
+    var userIn = usernameInput.value.trim();
+    var passIn = passwordInput.value;
+
+    clearLoginError();
+    clearInvalid(usernameInput);
+    clearInvalid(passwordInput);
+
+    if (!userIn) {
+        showLoginError(LOGIN_MESSAGES.username);
+        markInvalid(usernameInput);
         return;
     }
-    btn.disabled = true;
-    errEl.textContent = "";
+    if (!passIn) {
+        showLoginError(LOGIN_MESSAGES.password);
+        markInvalid(passwordInput);
+        return;
+    }
+
+    setBusy(true);
     try {
         const { data: authData, error: authError } = await supabaseClient.auth.signInWithPassword({
             email: usernameToEmail(userIn),
             password: passIn
         });
-        if (authError) {
-            errEl.textContent = "Invalid username or password.";
-            btn.disabled = false;
-            return;
-        }
+        if (authError) throw new Error("credentials");
+
         const role = await currentRole(authData.user.id);
         if (ALLOWED_ROLES.indexOf(role) === -1) {
             await supabaseClient.auth.signOut();
-            errEl.textContent = "This account is not authorized to use SIT REP. Contact an administrator.";
-            btn.disabled = false;
-            return;
+            throw new Error("unauthorized");
         }
         onAuthorized();
     } catch (err) {
-        errEl.textContent = "Login failed: " + (err && err.message || err);
-        btn.disabled = false;
+        var key = err && err.message;
+        if (key !== "credentials" && key !== "unauthorized") {
+            console.error("SITREP sign-in failed:", err);
+        }
+        showLoginError(LOGIN_MESSAGES[key] || LOGIN_MESSAGES.network);
+        passwordInput.select();
+    } finally {
+        setBusy(false);
     }
 }
 
@@ -151,14 +256,35 @@ async function logout() {
 }
 
 async function initLogin() {
-    const style = document.createElement("style");
-    style.textContent = LOGIN_CSS;
-    document.head.appendChild(style);
-
     const wrap = document.createElement("div");
     wrap.innerHTML = loginOverlayHTML();
     document.body.appendChild(wrap.firstElementChild);
+
     document.getElementById("sitrepLoginForm").addEventListener("submit", handleLoginSubmit);
+
+    var reveal = document.getElementById("sitrepReveal");
+    if (reveal) {
+        reveal.addEventListener("click", function () {
+            var password = document.getElementById("sitrepPassword");
+            var visible = password.type === "text";
+            password.type = visible ? "password" : "text";
+            reveal.setAttribute("aria-pressed", visible ? "false" : "true");
+            reveal.setAttribute("aria-label", visible ? "Show password" : "Hide password");
+            var icon = reveal.querySelector("i");
+            if (icon) icon.className = visible ? "fa-solid fa-eye" : "fa-solid fa-eye-slash";
+            password.focus({ preventScroll: true });
+        });
+    }
+
+    ["sitrepUsername", "sitrepPassword"].forEach(function (id) {
+        var input = document.getElementById(id);
+        if (!input) return;
+        input.addEventListener("input", function () {
+            clearInvalid(input);
+            var box = document.getElementById("sitrepLoginError");
+            if (box && !box.hidden) clearLoginError();
+        });
+    });
 
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (session) {
