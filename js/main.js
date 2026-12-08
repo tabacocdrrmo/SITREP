@@ -2,7 +2,7 @@ const TEAMS = {
     Alpha: {
         sic: ["Ramon D. Rodriguez"],
         operator: ["Luis C. Borlagdan", "Vicente B. Carale Jr."],
-        drivers: ["Al C. Asis", "Marlon B. Belda", "Ramon D. Rodriguez", "Eugenio S. Cao Jr.", "Gelacio M. Molato Jr.", "Warren B. Henson", "Antonio B. Buison Jr."],
+        drivers: ["Al C. Asis", "Marlon B. Belda", "Ramon D. Rodriguez", "Eugenio S. Cao Jr.", "Gelacio M. Molato Jr.", "Warren B. Henson", "Antonio B. Buison Jr.", "Ronald Andrew B. Gonzales"],
         responders: [
             "Wynel B. De Mesa", "Vicente B. Carale Jr.", "Jaime V. Buensoceso",
             "Ferdinand P. San Juan", "Roberto S. Villegas", "Shay Marie Luz R. Benavides",
@@ -13,7 +13,7 @@ const TEAMS = {
     Bravo: {
         sic: ["Ambrocio V. Piolino"],
         operator: ["Domingo C. Bron Jr.", "Imelda B. Castillo"],
-        drivers: ["Ariel C. Bolaños", "Ambrocio V. Piolino", "Christopher Jeorge B. Lacerna", "Reynaldo B. Belgica Jr.", "Jaime B. Benosa II Jr.", "Segundo B. Ballon Jr.", "Gelacio M. Molato Jr."],
+        drivers: ["Ariel C. Bolaños", "Ambrocio V. Piolino", "Christopher Jeorge B. Lacerna", "Reynaldo B. Belgica Jr.", "Jaime B. Benosa II Jr.", "Segundo B. Ballon Jr.", "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"],
         responders: [
             "Jonel B. Bocalbos", "Romulo P. Bolilan Jr.", "Adrian C. Callao",
             "Arnel C. Camata", "Francis R. Tañang", "Levi Martin B. Madrid", "Joan B. Sayago",
@@ -24,7 +24,7 @@ const TEAMS = {
     Charlie: {
         sic: ["Romar B. Bombon"],
         operator: ["Dennis R. Flores", "Imelda B. Castillo"],
-        drivers: ["Jonel A. Buendia", "Romar B. Bombon", "Angelo B. Baraero", "Jomar B. Belo", "Jophen B. Bragais", "Pablito M. Amortizado Jr.", "Gelacio M. Molato Jr."],
+        drivers: ["Jonel A. Buendia", "Romar B. Bombon", "Angelo B. Baraero", "Jomar B. Belo", "Jophen B. Bragais", "Pablito M. Amortizado Jr.", "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"],
         responders: [
             "Herman B. Bonaobra", "Ero B. Obreros", "Noah M. Altavano",
             "Pedro G. Boringot I", "Janine Eve Q. Base",
@@ -43,7 +43,7 @@ const ALL_ROSTER = {
         "Antonio B. Buison Jr.", "Ariel C. Bolaños", "Christopher Jeorge B. Lacerna",
         "Reynaldo B. Belgica Jr.", "Jaime B. Benosa II Jr.", "Segundo B. Ballon Jr.",
         "Jonel A. Buendia", "Angelo B. Baraero", "Marlon B. Belda", "Jophen B. Bragais",
-        "Pablito M. Amortizado Jr."
+        "Pablito M. Amortizado Jr.", "Ronald Andrew B. Gonzales"
     ],
     responders: [
         "Wynel B. De Mesa", "Jonel B. Bocalbos", "Herman B. Bonaobra",
