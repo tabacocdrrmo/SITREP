@@ -203,7 +203,7 @@ function selectedTeams() {
 }
 
 function optionTags(names) {
-    return names.map(n => `<option>${n}</option>`).join("");
+    return names.map(n => `<option value="${escapeOptionText(n)}">${escapeOptionText(n)}</option>`).join("");
 }
 
 // Roster names for the current team selection. With no team checked, every
@@ -258,6 +258,113 @@ function refreshPcrSelects() {
         sel.innerHTML = `<option value="">-- Select Responder --</option>` + responderOptions();
     });
 }
+
+function escapeOptionText(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+}
+
+function escapedOptionTags(names) {
+    return names.map(n => `<option value="${escapeOptionText(n)}">${escapeOptionText(n)}</option>`).join("");
+}
+
+// Sets a select's value even when the value is not among its current options
+// (adds a matching <option> first so the browser does not coerce it to "").
+function setSelectValuePreserving(sel, value) {
+    if (!sel) return;
+    const v = String(value == null ? "" : value);
+    if (v && !Array.from(sel.options).some(o => o.value === v)) {
+        sel.insertAdjacentHTML("beforeend", escapedOptionTags([v]));
+    }
+    sel.value = v;
+}
+
+// Rebuilds SIC / Operator / Driver / Responder / PCR By options from the current
+// TEAMS / ALL_ROSTER data WITHOUT losing anything the user (or a restored draft)
+// already picked. A previous pick no longer in the filtered roster is kept as an
+// extra option so an async roster refresh never silently clears a filled form.
+function refreshAllSelectsPreserving() {
+    const kinds = ["sic", "operator", "drivers", "responders"];
+    const placeholders = { sic: "-- Select SIC --", operator: "-- Select Dispatch Operator --", drivers: "-- Select Driver --", responders: "-- Select Responder --" };
+    kinds.forEach(kind => {
+        const names = optionsFor(kind);
+        const selector = kind === "sic" ? "#sic" :
+            kind === "operator" ? "#operator" :
+            kind === "drivers" ? '#drivers select[name="driver[]"]' :
+            '#responders select[name="responder[]"]';
+        document.querySelectorAll(selector).forEach(sel => {
+            const prev = sel.value;
+            const extra = prev && names.indexOf(prev) === -1 ? [prev] : [];
+            sel.innerHTML = `<option value="">${placeholders[kind]}</option>` + escapedOptionTags(names) + escapedOptionTags(extra);
+            if (prev) {
+                sel.value = prev;
+            } else if (selectedTeams().length > 0 &&
+                (kind === "sic" || kind === "operator") && names.length === 1) {
+                sel.selectedIndex = 1;
+            }
+        });
+    });
+
+    const pcrNames = optionsFor("responders");
+    document.querySelectorAll('#victims select[name="pcrBy[]"]').forEach(sel => {
+        const prev = sel.value;
+        const extra = prev && pcrNames.indexOf(prev) === -1 ? [prev] : [];
+        sel.innerHTML = `<option value="">-- Select Responder --</option>` + escapedOptionTags(pcrNames) + escapedOptionTags(extra);
+        if (prev) sel.value = prev;
+    });
+}
+
+function applyDbRoster(data) {
+    if (!data || data.ok !== true || !data.teams || typeof data.teams !== "object" ||
+        !data.all || typeof data.all !== "object") {
+        throw new Error("Unexpected roster response");
+    }
+    const kinds = ["sic", "operator", "drivers", "responders"];
+    const cleanList = (list, label) => {
+        if (!Array.isArray(list)) throw new Error("Invalid roster list: " + label);
+        return list.map(s => String(s == null ? "" : s).trim()).filter(Boolean);
+    };
+    const nextTeams = {};
+    ["Alpha", "Bravo", "Charlie"].forEach(t => {
+        const src = data.teams[t];
+        if (!src || typeof src !== "object") throw new Error("Incomplete team roster for " + t);
+        nextTeams[t] = {};
+        kinds.forEach(k => { nextTeams[t][k] = cleanList(src[k], t + "/" + k); });
+    });
+    const nextAll = {};
+    kinds.forEach(k => { nextAll[k] = cleanList(data.all[k], "all/" + k); });
+
+    // Mutate in place so references to TEAMS / ALL_ROSTER stay valid.
+    ["Alpha", "Bravo", "Charlie"].forEach(t => {
+        kinds.forEach(k => { TEAMS[t][k] = nextTeams[t][k]; });
+    });
+    kinds.forEach(k => { ALL_ROSTER[k] = nextAll[k]; });
+
+    refreshAllSelectsPreserving();
+}
+
+// Loads team dropdown rosters from the database after sign-in via the
+// sitrep-data "roster" action. Falls back to the built-in TEAMS / ALL_ROSTER
+// above when offline or when the roster request fails.
+let dbRosterPromise = null;
+function loadDbRoster() {
+    if (typeof invokeSitrepData !== "function") return Promise.resolve(false);
+    if (dbRosterPromise) return dbRosterPromise;
+    dbRosterPromise = invokeSitrepData("roster")
+        .then(data => { applyDbRoster(data); return true; })
+        .catch(err => {
+            console.warn("DB roster unavailable; using built-in fallback roster.", err);
+            return false;
+        })
+        .finally(() => { dbRosterPromise = null; });
+    return dbRosterPromise;
+}
+
+window.onLoginReady = function () {
+    loadDbRoster();
+};
+document.addEventListener("sitrep-logout", () => { dbRosterPromise = null; });
 function addDriver() {
     const div = document.createElement("div");
     div.className = "team-item driver-item";
@@ -594,18 +701,19 @@ function restoreDraft() {
     buildTeam("responders", "responders");
 
     // Rebuild team-dependent options for the restored team, then re-apply the
-    // selections so they match the roster of the restored team.
+    // selections. Keep a saved name even if they are no longer on that team
+    // (e.g. reassigned in Admin since the draft was saved).
     refreshAllSelects();
-    set("sic", f.sic);
-    set("operator", f.operator);
+    setSelectValuePreserving(document.getElementById("sic"), f.sic);
+    setSelectValuePreserving(document.getElementById("operator"), f.operator);
     document.querySelectorAll('#drivers select[name="driver[]"]').forEach((sel, i) => {
-        sel.value = (d.drivers && d.drivers[i]) || "";
+        setSelectValuePreserving(sel, (d.drivers && d.drivers[i]) || "");
     });
     document.querySelectorAll('#responders select[name="responder[]"]').forEach((sel, i) => {
-        sel.value = (d.responders && d.responders[i]) || "";
+        setSelectValuePreserving(sel, (d.responders && d.responders[i]) || "");
     });
     document.querySelectorAll('#victims select[name="pcrBy[]"]').forEach((sel, i) => {
-        sel.value = (d.pcrBy && d.pcrBy[i]) || "";
+        setSelectValuePreserving(sel, (d.pcrBy && d.pcrBy[i]) || "");
     });
 
     submissionId = "";
