@@ -4,7 +4,7 @@ const TEAMS = {
         operator: ["Luis C. Borlagdan", "Vicente B. Carale Jr."],
         drivers: ["Al C. Asis", "Marlon B. Belda", "Ramon D. Rodriguez", "Eugenio S. Cao Jr.", "Gelacio M. Molato Jr.", "Warren B. Henson", "Antonio B. Buison Jr.", "Ronald Andrew B. Gonzales"],
         responders: [
-            "Wynel B. De Mesa", "Vicente B. Carale Jr.", "Jaime V. Buensoceso",
+            "Vicente B. Carale Jr.", "Jaime V. Buensoceso",
             "Ferdinand P. San Juan", "Roberto S. Villegas", "Shay Marie Luz R. Benavides",
             "Rowena B. Buenconsejo",
             "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier", "Julius T. Bariso", "Joseph B. Riosa"
@@ -46,7 +46,7 @@ const ALL_ROSTER = {
         "Pablito M. Amortizado Jr.", "Ronald Andrew B. Gonzales"
     ],
     responders: [
-        "Wynel B. De Mesa", "Jonel B. Bocalbos", "Herman B. Bonaobra",
+        "Jonel B. Bocalbos", "Herman B. Bonaobra",
         "Vicente B. Carale Jr.", "Romulo P. Bolilan Jr.", "Ero B. Obreros",
         "Jaime V. Buensoceso", "Adrian C. Callao", "Noah M. Altavano",
         "Ferdinand P. San Juan", "Arnel C. Camata", "Roberto S. Villegas",
