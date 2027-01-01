@@ -1,59 +1,62 @@
 const TEAMS = {
     Alpha: {
-        sic: ["Ramon D. Rodriguez"],
-        operator: ["Luis C. Borlagdan", "Vicente B. Carale Jr."],
-        drivers: ["Al C. Asis", "Marlon B. Belda", "Ramon D. Rodriguez", "Eugenio S. Cao Jr.", "Gelacio M. Molato Jr.", "Warren B. Henson", "Antonio B. Buison Jr.", "Ronald Andrew B. Gonzales"],
+        sic: ["Christopher Jeorge B. Lacerna"],
+        operator: ["Domingo C. Bron Jr.", "Vicente B. Carale Jr."],
+        drivers: ["Jomar B. Belo", "Romar B. Bombon", "Eugenio S. Cao Jr.", "Warren B. Henson", "Ambrocio V. Piolino",
+                  "Christopher Jeorge B. Lacerna", "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"],
         responders: [
+            "Jonel B. Bocalbos", "Romulo P. Bolilan Jr.",
             "Vicente B. Carale Jr.", "Jaime V. Buensoceso",
-            "Ferdinand P. San Juan", "Roberto S. Villegas", "Shay Marie Luz R. Benavides",
+            "Ferdinand P. San Juan", "Shay Marie Luz R. Benavides",
             "Rowena B. Buenconsejo",
-            "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier", "Julius T. Bariso", "Joseph B. Riosa"
+            "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier",
+            "Julius T. Bariso", "Joseph B. Riosa"
         ]
     },
     Bravo: {
-        sic: ["Ambrocio V. Piolino"],
-        operator: ["Domingo C. Bron Jr.", "Imelda B. Castillo"],
-        drivers: ["Ariel C. Bolaños", "Ambrocio V. Piolino", "Christopher Jeorge B. Lacerna", "Reynaldo B. Belgica Jr.", "Jaime B. Benosa II Jr.", "Segundo B. Ballon Jr.", "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"],
+        sic: ["Angelo B. Baraero"],
+        operator: ["Luis C. Borlagdan"],
+        drivers: ["Antonio B. Buison Jr.", "Segundo B. Ballon Jr.", "Reynaldo B. Belgica Jr.", "Ramon D. Rodriguez",
+                  "Angelo B. Baraero", "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"],
         responders: [
-            "Jonel B. Bocalbos", "Romulo P. Bolilan Jr.", "Adrian C. Callao",
-            "Arnel C. Camata", "Francis R. Tañang", "Levi Martin B. Madrid", "Joan B. Sayago",
+            "Noah M. Altavano", "Pedro G. Boringot I", "Arnel C. Camata",
+            "Francis R. Tañang", "Roberto S. Villegas", "Joan B. Sayago",
             "Rowena B. Buenconsejo",
-            "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier", "Julius T. Bariso", "Joseph B. Riosa"
+            "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier",
+            "Julius T. Bariso", "Joseph B. Riosa"
         ]
     },
     Charlie: {
-        sic: ["Romar B. Bombon"],
+        sic: ["Pablito M. Amortizado Jr."],
         operator: ["Dennis R. Flores", "Imelda B. Castillo"],
-        drivers: ["Jonel A. Buendia", "Romar B. Bombon", "Angelo B. Baraero", "Jomar B. Belo", "Jophen B. Bragais", "Pablito M. Amortizado Jr.", "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"],
+        drivers: ["Jonel A. Buendia", "Ariel C. Bolaños", "Marlon B. Belda", "Jaime B. Benosa II Jr.", "Jophen B. Bragais",
+                  "Pablito M. Amortizado Jr.", "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"],
         responders: [
-            "Herman B. Bonaobra", "Ero B. Obreros", "Noah M. Altavano",
-            "Pedro G. Boringot I", "Janine Eve Q. Base",
-            "Salvacion Amor B. Campit",
-            "Rowena B. Buenconsejo",
-            "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier", "Julius T. Bariso", "Joseph B. Riosa"
+            "Herman B. Bonaobra", "Adrian C. Callao", "Salvacion Amor B. Campit",
+            "Levi Martin B. Madrid", "Ero B. Obreros", "Janine Eve Q. Base",
+            "Rowena B. Buenconsejo", "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier",
+            "Julius T. Bariso", "Joseph B. Riosa"
         ]
     }
 };
 
 const ALL_ROSTER = {
-    sic: ["Ramon D. Rodriguez", "Ambrocio V. Piolino", "Romar B. Bombon"],
+    sic: ["Christopher Jeorge B. Lacerna", "Angelo B. Baraero", "Pablito M. Amortizado Jr."],
     operator: ["Imelda B. Castillo", "Luis C. Borlagdan", "Domingo C. Bron Jr.", "Dennis R. Flores", "Vicente B. Carale Jr."],
     drivers: [
-        "Al C. Asis", "Jomar B. Belo", "Eugenio S. Cao Jr.", "Gelacio M. Molato Jr.", "Warren B. Henson",
-        "Antonio B. Buison Jr.", "Ariel C. Bolaños", "Christopher Jeorge B. Lacerna",
-        "Reynaldo B. Belgica Jr.", "Jaime B. Benosa II Jr.", "Segundo B. Ballon Jr.",
-        "Jonel A. Buendia", "Angelo B. Baraero", "Marlon B. Belda", "Jophen B. Bragais",
-        "Pablito M. Amortizado Jr.", "Ronald Andrew B. Gonzales"
+        "Jomar B. Belo", "Romar B. Bombon", "Eugenio S. Cao Jr.", "Warren B. Henson", "Ambrocio V. Piolino",
+        "Christopher Jeorge B. Lacerna", "Antonio B. Buison Jr.", "Segundo B. Ballon Jr.", "Reynaldo B. Belgica Jr.",
+        "Ramon D. Rodriguez", "Angelo B. Baraero", "Jonel A. Buendia", "Ariel C. Bolaños", "Marlon B. Belda",
+        "Jaime B. Benosa II Jr.", "Jophen B. Bragais", "Pablito M. Amortizado Jr.",
+        "Gelacio M. Molato Jr.", "Ronald Andrew B. Gonzales"
     ],
     responders: [
-        "Jonel B. Bocalbos", "Herman B. Bonaobra",
-        "Vicente B. Carale Jr.", "Romulo P. Bolilan Jr.", "Ero B. Obreros",
-        "Jaime V. Buensoceso", "Adrian C. Callao", "Noah M. Altavano",
-        "Ferdinand P. San Juan", "Arnel C. Camata", "Roberto S. Villegas",
-        "Levi Martin B. Madrid", "Francis R. Tañang", "Shay Marie Luz R. Benavides",
-        "Joan B. Sayago", "Janine Eve Q. Base", "Salvacion Amor B. Campit",
-        "Pedro G. Boringot I", "Rowena B. Buenconsejo",
-        "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier", "Julius T. Bariso", "Joseph B. Riosa"
+         "Jonel B. Bocalbos", "Romulo P. Bolilan Jr.", "Vicente B. Carale Jr.", "Jaime V. Buensoceso",
+        "Ferdinand P. San Juan", "Shay Marie Luz R. Benavides", "Noah M. Altavano", "Pedro G. Boringot I",
+        "Arnel C. Camata", "Francis R. Tañang", "Roberto S. Villegas", "Joan B. Sayago", "Herman B. Bonaobra",
+        "Adrian C. Callao", "Salvacion Amor B. Campit", "Levi Martin B. Madrid", "Ero B. Obreros", "Janine Eve Q. Base",
+        "Rowena B. Buenconsejo", "Maria Carmela B. Bien", "Romyna B. Bongat", "Claire B. Bobier",
+        "Julius T. Bariso", "Joseph B. Riosa"
     ]
 };
 
